@@ -45,4 +45,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: miatoll-idroid-kernel
-          path: miatoll-idroid-kernel.zip
+          path: miatoll-idroid-kerel.zip
