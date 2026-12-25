@@ -1,7 +1,9 @@
-name: Build miatoll Kernel (iDroid seccomp)
+name: Build miatoll Kernel
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - lineage-24.0
 
 jobs:
   build:
@@ -17,25 +19,23 @@ jobs:
         with:
           depth: 1
 
-      - name: Install Dependencies & AOSP Clang
+      - name: Install Build Tools & Clang
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 zip wget
-          mkdir -p clang
-          wget -q https://googlesource.com -O clang.tar.gz
-          tar -xzf clang.tar.gz -C clang
+          sudo apt-get install -y bc bison build-essential ccache clang curl flex git lld llvm libssl-dev libelf-dev python3 zip wget gh
 
       - name: Compile Kernel
         run: |
-          export PATH="$PWD/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
           make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig vendor/xiaomi/miatoll.config
           make -j$(nproc) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image.gz-dtb dtbo.img
 
       - name: Package AnyKernel3
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth=1 -b nethunter-miatoll https://github.com AnyKernel3
+          gh repo clone petros402/AnyKernel3 AnyKernel3 -- --depth=1 -b nethunter-miatoll
           sed -i 's/supported.versions=15/supported.versions=/g' AnyKernel3/anykernel.sh
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           cp out/arch/arm64/boot/dtbo.img AnyKernel3/
@@ -45,4 +45,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: miatoll-idroid-kernel
-          path: miatoll-idroid-kerel.zip
+          path: miatoll-idroid-kernel.zip
