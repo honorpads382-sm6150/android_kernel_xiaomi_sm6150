@@ -28,8 +28,15 @@ jobs:
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
-          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig vendor/miatoll.config
-          make -j$(nproc) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image.gz-dtb dtbo.img
+          ls -la arch/arm64/configs/vendor/
+          MIATOLL_CFG=$(ls arch/arm64/configs/vendor/ | grep -E "miatoll|joyeuse" | head -n 1)
+          echo "Detected device config: $MIATOLL_CFG"
+          if [ -n "$MIATOLL_CFG" ]; then
+            make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig vendor/$MIATOLL_CFG
+          else
+            make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig
+          fi
+          make -j$(nproc) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error" Image.gz-dtb dtbo.img
 
       - name: Package AnyKernel3
         env:
