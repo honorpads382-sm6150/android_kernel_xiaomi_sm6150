@@ -28,7 +28,7 @@ jobs:
         run: |
           export ARCH=arm64
           export SUBARCH=arm64
-          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig vendor/xiaomi/miatoll.config
+          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 vendor/sdmsteppe-perf_defconfig vendor/miatoll.config
           make -j$(nproc) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 Image.gz-dtb dtbo.img
 
       - name: Package AnyKernel3
